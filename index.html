@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phạm Đoàn Tony Quyền - The Profile Odyssey (3D Portfolio)</title>
+    <meta name="description"
+        content="Khám phá CV, dự án, kỹ năng và học vấn của Phạm Đoàn Tony Quyền qua bản đồ RPG 3D tương tác độc đáo và thú cưng sống động.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Press+Start+2P&display=swap"
+        rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Import maps polyfill -->
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+
+    <!-- Import Map for Three.js -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <!-- GSAP for smooth UI animations -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+
+<body>
+    <!-- Screen Loader -->
+    <div id="loader" class="loader-container">
+        <div class="loader-content">
+            <h1 class="pixel-font text-glow">THE PROFILE ODYSSEY</h1>
+            <div class="loader-bar-container">
+                <div class="loader-bar" id="loaderBar"></div>
+            </div>
+            <p class="loader-status">Đang khởi tạo thế giới 3D...</p>
+        </div>
+    </div>
+
+    <!-- WebGL Canvas Container -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- HUD (Heads-Up Display) / UI Overlay -->
+    <div id="hud-container">
+        <!-- Main Game Navigation (Fast Travel) -->
+        <nav class="game-navbar">
+            <div class="nav-brand">
+                <span class="pixel-font">TONY QUYỀN</span>
+            </div>
+            <ul class="nav-links">
+                <li class="nav-item active" data-target="home" id="nav-home">
+                    <i class="fa-solid fa-house"></i> <span>Đảo Khởi Hành</span>
+                </li>
+                <li class="nav-item" data-target="skills" id="nav-skills">
+                    <i class="fa-solid fa-gears"></i> <span>Xưởng Kỹ Năng</span>
+                </li>
+                <li class="nav-item" data-target="projects" id="nav-projects">
+                    <i class="fa-solid fa-cubes"></i> <span>Thung Lũng Dự Án</span>
+                </li>
+                <li class="nav-item" data-target="education" id="nav-education">
+                    <i class="fa-solid fa-graduation-cap"></i> <span>Tháp Học Giả</span>
+                </li>
+                <li class="nav-item" data-target="contact" id="nav-contact">
+                    <i class="fa-solid fa-paper-plane"></i> <span>Trạm Bồ Câu</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Dynamic Environment/State Display -->
+        <div class="state-overlay">
+            <div class="current-zone-card">
+                <span class="zone-label">BẢN ĐỒ HIỆN TẠI</span>
+                <h2 id="active-zone-name" class="pixel-font">Đảo Khởi Hành</h2>
+                <div class="weather-indicator">
+                    <i class="fa-solid fa-sun weather-icon"></i>
+                    <span id="weather-text">Yên bình</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Controls Guide (Desktop only) -->
+        <div class="controls-guide">
+            <div class="guide-toggle">
+                <i class="fa-solid fa-keyboard"></i> Hướng Dẫn Điều Khiển
+            </div>
+            <div class="guide-content">
+                <div class="control-row">
+                    <span class="key">W</span><span class="key">A</span><span class="key">S</span><span
+                        class="key">D</span> / <span class="key"><i class="fa-solid fa-arrow-up"></i></span><span
+                        class="key"><i class="fa-solid fa-arrow-down"></i></span>
+                    <span class="desc">Di chuyển Pet tự do</span>
+                </div>
+                <div class="control-row">
+                    <span class="key">Click Chuột</span>
+                    <span class="desc">Bấm vào Đảo để đi nhanh</span>
+                </div>
+                <div class="control-row">
+                    <span class="key">Chuột phải + Kéo</span>
+                    <span class="desc">Xoay góc nhìn camera</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- CV Content Cards (Initially hidden, animated in based on location) -->
+        <div id="content-container">
+            <!-- 1. HOME CARD -->
+            <div class="cv-card active" id="card-home">
+                <div class="card-header">
+                    <div class="avatar-container">
+                        <!-- SVG Avatar styled or custom icon -->
+                        <div class="custom-avatar">
+                            <i class="fa-solid fa-user-astronaut"></i>
+                        </div>
+                        <span class="avatar-badge online"></span>
+                    </div>
+                    <div class="profile-title">
+                        <h1 class="pixel-font">P.Đ. TONY QUYỀN</h1>
+                        <p class="subtitle">Developer & Quality Specialist</p>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <blockquote class="motto">"Code sạch là code dễ bảo trì. Đảm bảo chất lượng là tôn chỉ."
+                    </blockquote>
+                    <p class="bio">
+                        Xin chào! Tôi là <strong>Phạm Đoàn Tony Quyền</strong>. Một lập trình viên đam mê phát triển hệ
+                        thống backend tối ưu kết hợp kiểm thử tự động để tạo nên những sản phẩm chất lượng cao. Thú cưng
+                        3D của tôi sẽ đồng hành cùng bạn để khám phá chi tiết năng lực của tôi!
+                    </p>
+                    <div class="action-hint">
+                        <span class="pixel-font pulsate">DÙNG PHÍM A - D ĐỂ DI CHUYỂN PET SANG ĐẢO SKILLS &rarr;</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. SKILLS CARD -->
+            <div class="cv-card" id="card-skills">
+                <div class="card-header">
+                    <i class="fa-solid fa-screwdriver-wrench section-icon cyan-glow"></i>
+                    <h2 class="pixel-font cyan-text">XƯỞNG KỸ NĂNG</h2>
+                </div>
+                <div class="card-body">
+                    <div class="skill-category">
+                        <h3><i class="fa-solid fa-code"></i> Back-End & Logic</h3>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-info"><span>Kotlin / Java (Android)</span><span>85%</span></div>
+                            <div class="skill-track">
+                                <div class="skill-fill cyan" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-info"><span>PHP / Laravel / Node.js</span><span>80%</span></div>
+                            <div class="skill-track">
+                                <div class="skill-fill cyan" style="width: 80%"></div>
+                            </div>
+                        </div>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-info"><span>SQL / MySQL / PostgreSQL</span><span>75%</span></div>
+                            <div class="skill-track">
+                                <div class="skill-fill cyan" style="width: 75%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="skill-category">
+                        <h3><i class="fa-solid fa-vial"></i> QA & Automation Testing</h3>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-info"><span>API Testing (Postman / RestAssured)</span><span>90%</span>
+                            </div>
+                            <div class="skill-track">
+                                <div class="skill-fill purple" style="width: 90%"></div>
+                            </div>
+                        </div>
+                        <div class="skill-bar-wrapper">
+                            <div class="skill-info"><span>UI Test Automation (Selenium / Appium)</span><span>80%</span>
+                            </div>
+                            <div class="skill-track">
+                                <div class="skill-fill purple" style="width: 80%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3. PROJECTS CARD -->
+            <div class="cv-card" id="card-projects">
+                <div class="card-header">
+                    <i class="fa-solid fa-box-open section-icon gold-glow"></i>
+                    <h2 class="pixel-font gold-text">THUNG LŨNG DỰ ÁN</h2>
+                </div>
+                <div class="card-body">
+                    <p class="instruction-text">
+                        Hãy điều khiển Pet đến gần các **Rương Kho Báu** trên đảo để mở khóa dự án, hoặc bấm trực tiếp
+                        bên dưới:
+                    </p>
+                    <div class="projects-list">
+                        <div class="project-item" id="btn-project-1">
+                            <span class="project-icon"><i class="fa-solid fa-basket-shopping"></i></span>
+                            <div class="project-summary">
+                                <h4>E-Commerce Platform "Chợ Trái Cây"</h4>
+                                <p>PHP/Laravel, MySQL. Hệ thống bán trái cây tích hợp ví điện tử.</p>
+                            </div>
+                        </div>
+                        <div class="project-item" id="btn-project-2">
+                            <span class="project-icon"><i class="fa-solid fa-wallet"></i></span>
+                            <div class="project-summary">
+                                <h4>SpendTrack - Quản Lý Chi Tiêu</h4>
+                                <p>Kotlin, RoomDB. App di động quản lý tài chính cá nhân thông minh.</p>
+                            </div>
+                        </div>
+                        <div class="project-item" id="btn-project-3">
+                            <span class="project-icon"><i class="fa-solid fa-shield-halved"></i></span>
+                            <div class="project-summary">
+                                <h4>Auto-QA Test Harness</h4>
+                                <p>Java, Selenium. Framework test tự động cho các hệ thống ngân hàng.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4. EDUCATION CARD -->
+            <div class="cv-card" id="card-education">
+                <div class="card-header">
+                    <i class="fa-solid fa-book-bookmark section-icon magenta-glow"></i>
+                    <h2 class="pixel-font magenta-text">THÁP HỌC GIẢ</h2>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="timeline-item">
+                            <div class="time-dot"></div>
+                            <div class="time-header">
+                                <span class="time-period">2026 - Hiện tại</span>
+                                <h4>Trường Cao đẳng Công nghệ Thủ Đức (TDC)</h4>
+                            </div>
+                            <p class="time-desc">Chuyên ngành Công nghệ phần mềm. GPA xuất sắc, trưởng nhóm nghiên cứu
+                                test tự động.</p>
+                        </div>
+                        <div class="timeline-item">
+                            <div class="time-dot"></div>
+                            <div class="time-header">
+                                <span class="time-period">2026 - 2028</span>
+                                <h4>Chứng chỉ Professional Automation Test</h4>
+                            </div>
+                            <p class="time-desc">Khóa học nâng cao về xây dựng CI/CD pipeline cho automation test, quản
+                                lý chất lượng API.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 5. CONTACT CARD -->
+            <div class="cv-card" id="card-contact">
+                <div class="card-header">
+                    <i class="fa-solid fa-envelope section-icon green-glow"></i>
+                    <h2 class="pixel-font green-text">TRẠM BỒ CÂU</h2>
+                </div>
+                <div class="card-body">
+                    <form id="contact-form" class="contact-form">
+                        <div class="form-group">
+                            <label for="contact-name">Tên của bạn</label>
+                            <input type="text" id="contact-name" name="name" placeholder="Nhập tên của bạn..." required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-email">Email</label>
+                            <input type="email" id="contact-email" name="email" placeholder="email@viethan.com"
+                                required>
+                        </div>
+                        <div class="form-group">
+                            <label for="contact-message">Lời nhắn</label>
+                            <textarea id="contact-message" name="message" rows="3"
+                                placeholder="Xin chào Tony Quyền, tôi muốn..." required></textarea>
+                        </div>
+                        <button type="submit" class="submit-btn green-btn">
+                            <i class="fa-solid fa-paper-plane"></i> GỬI LỜI NHẮN
+                        </button>
+                    </form>
+
+                    <div class="social-links">
+                        <a href="https://github.com" target="_blank" title="GitHub"><i
+                                class="fa-brands fa-github"></i></a>
+                        <a href="https://linkedin.com" target="_blank" title="LinkedIn"><i
+                                class="fa-brands fa-linkedin"></i></a>
+                        <a href="mailto:tonyquyen2020bt@gmail.com" title="Email"><i
+                                class="fa-solid fa-envelope"></i></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Detail Drawer Modal -->
+        <div id="project-drawer" class="project-drawer">
+            <button class="close-drawer-btn" id="close-drawer">&times;</button>
+            <div class="drawer-content">
+                <!-- Will be dynamically populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Notification (For game messages, treasure collection) -->
+    <div id="game-alert" class="game-alert">
+        <i class="fa-solid fa-star alert-star"></i>
+        <span id="alert-message">Bạn đã khám phá Đảo Khởi Hành!</span>
+    </div>
+
+    <!-- Main Game Script Entry -->
+    <script type="module" src="js/app.js"></script>
+</body>
+
+</html>

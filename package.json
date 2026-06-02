@@ -1,0 +1,27 @@
+{
+  "name": "doan-fe2",
+  "version": "1.0.0",
+  "description": "The Profile Odyssey - 3D Interactive Portfolio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "frontend": "python -m http.server 8000 --directory .",
+    "dev": "npx live-server"
+  },
+  "keywords": [
+    "portfolio",
+    "3d",
+    "interactive"
+  ],
+  "author": "Phạm Đoàn Tony Quyền",
+  "license": "MIT",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.6",
+    "dotenv": "^16.6.1",
+    "express": "^4.22.2",
+    "mysql2": "^3.6.0",
+    "nodemailer": "^6.10.1"
+  },
+  "type": "commonjs"
+}
